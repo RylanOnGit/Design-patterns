@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design patterns study deck</title>
+<meta name="claude:search" content="An interactive study app for the 23 Gang of Four design patterns: creational, structural and behavioral. Study cards show each pattern's intent, when to use it, participants and UML class diagram; quizzes ask you to match patterns to the book's when-to-use rules, name the pattern from a scenario, or identify it from an unlabeled UML diagram, and track your weak spots. A flashcard and exam-prep tool drawn on a deep navy ground.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@700;800&family=Red+Hat+Text:ital,wght@0,400;0,600;0,700;1,400;1,700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a study tool, calm and quick to scan
+   IDEA a deck of exam cards; each pattern is a card with its class diagram drawn on it
+   PICTURE the UML class diagram itself, drawn large on the question card
+   COLOUR navy #0b1433 ground in both themes; teal creational, yellow structural, red behavioral; blue #3b4fd8 for actions
+   TYPE Red Hat Display 800 for titles, Red Hat Text for everything else
+   LAYOUT header with live score, tabs, then question card (2/3) beside filters and weak spots (1/3); phone stacks card first */
+:root{color-scheme:dark;--bg:#0b1433;--ink:#eef1ff;--mute:#a9b3dc;--card:#121e47;--card2:#17265a;--line:#2c3b78;--acc:#3b4fd8;--accHi:#6f80ff;--cre:#4fc1c6;--str:#f7e463;--beh:#e8452c;--ok:#4fc1c6;--bad:#ff6b52}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display","Red Hat Text",sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accHi);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:28px 0 0;background:linear-gradient(180deg,#101c45,var(--bg))}
+.top{display:flex;flex-wrap:wrap;gap:18px 32px;align-items:flex-end;justify-content:space-between}
+.sub{color:var(--mute);margin-top:8px;max-width:60ch}
+.figs{display:flex;gap:26px}
+.fig1 b{display:block;font:800 30px/1 "Red Hat Display",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fig1 span{color:var(--mute);font-size:13px}
+.fig1.y b{color:var(--str)}
+nav{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;border-bottom:1px solid var(--line)}
+nav a{padding:12px 16px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;margin-bottom:-1px;min-height:44px}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+main{padding:26px 0 60px}
+.view{display:none}.view.on{display:block}
+.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--mute);font-size:14px;margin-bottom:12px}
+.scen{font-size:clamp(18px,2vw,21px);line-height:1.45;margin:0 0 20px;max-width:62ch}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:var(--card2);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;min-height:52px;font-weight:600}
+.opt:hover:not(:disabled){border-color:var(--accHi)}
+.opt:disabled{cursor:default}
+.opts.one{grid-template-columns:minmax(0,1fr)}
+.opt.long{font-weight:500;line-height:1.4;padding-block:12px}
+.hl{background:color-mix(in srgb,var(--str) 24%,transparent);border-radius:4px;padding:0 3px}
+.opt kbd{font:600 13px "Red Hat Text",sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
+.opt.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 18%,var(--card2))}
+.opt.wrong{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 16%,var(--card2))}
+.fb{margin-top:18px;border-top:1px solid var(--line);padding-top:16px}
+.verdict{font:800 20px "Red Hat Display",sans-serif}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+.why{background:var(--card2);border-radius:10px;padding:12px 14px;margin:10px 0}
+.why h3{font-size:15px;margin-bottom:4px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--acc);border:0;border-radius:10px;padding:11px 18px;font-weight:700;min-height:44px;color:#fff}
+.btn:hover{background:var(--accHi)}
+.ghost{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.ghost:hover{background:var(--card2)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid var(--line);background:transparent;border-radius:999px;padding:8px 14px;min-height:40px;font-weight:600;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{display:inline-block;font-size:13px;font-weight:700;border-radius:6px;padding:1px 8px;color:#0b1433;white-space:nowrap}
+.t-Creational{background:var(--cre)}.t-Structural{background:var(--str)}.t-Behavioral{background:var(--beh);color:#fff}
+.side{display:grid;gap:16px}
+.side h3{margin-bottom:10px}
+.tog{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--acc)}
+.weak{display:grid;gap:8px;font-size:14px}
+.wr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center}
+.bar{height:8px;background:var(--card2);border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--bad)}
+.mute{color:var(--mute);font-size:14px}
+.uml{overflow-x:auto;background:var(--card2);border-radius:12px;padding:10px;margin:6px 0 4px;color:#e7ecff}
+.uml svg{display:block;margin:0 auto;height:auto;width:100%}
+.uml svg text{font-family:"Red Hat Text",sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13px;color:var(--mute);margin-top:6px}
+.cards{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:start}
+.plist{display:grid;gap:14px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;padding-right:4px}
+.plist h3{font-size:14px;color:var(--mute);margin:0 0 4px}
+.plist button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:8px;padding:6px 10px;min-height:36px;font-weight:600;border-left:4px solid transparent}
+.plist button:hover{background:var(--card2)}
+.plist button[aria-current=true]{background:var(--card2);border-left-color:var(--accHi)}
+.ctitle{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.intent{font-size:clamp(18px,2vw,21px);line-height:1.45;margin:6px 0 14px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:16px}
+ul{margin:.3em 0;padding-left:1.2em}li{margin:.25em 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td{padding:6px 8px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap;padding-right:14px}
+.cover{position:relative}
+.cover.hid>*:not(.reveal){filter:blur(9px);opacity:.35;pointer-events:none;user-select:none}
+.reveal{display:none}
+.cover.hid .reveal{display:block;position:absolute;inset:0;margin:auto;width:max-content;height:max-content;z-index:2}
+.pairs{display:grid;gap:22px}
+.pair .two{margin-top:10px}
+.pair h3 a{color:inherit}
+.cap{font-weight:700;font-size:15px;margin-bottom:2px}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}.cards{grid-template-columns:minmax(0,1fr)}.plist{position:static;max-height:none;display:flex;flex-wrap:wrap;gap:4px}.plist h3{width:100%;margin-top:6px}.plist button{width:auto;border-left:0;border:1.5px solid var(--line)}.plist button[aria-current=true]{border-color:var(--accHi)}}
+@media(max-width:600px){.opts,.two{grid-template-columns:minmax(0,1fr)}.figs{gap:18px}.fig1 b{font-size:24px}nav a{padding:10px 10px}}
+@media(prefers-reduced-motion:no-preference){.fb{animation:rise .25s ease-out}@keyframes rise{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>Design patterns study deck</h1>
+        <p class="sub">All 23 patterns from <i>Design Patterns: Elements of Reusable Object-Oriented Software</i>. Learn when to use each one and what its class diagram looks like.</p>
+      </div>
+      <div class="figs" aria-live="polite">
+        <div class="fig1"><b id="fAns">0</b><span>answered</span></div>
+        <div class="fig1"><b id="fAcc">–</b><span>accuracy</span></div>
+        <div class="fig1 y"><b id="fStreak">0</b><span>streak (best <span id="fBest">0</span>)</span></div>
+      </div>
+    </div>
+    <nav aria-label="Study modes">
+      <a href="#when">When to use</a>
+      <a href="#scenario">Scenario quiz</a>
+      <a href="#uml">UML quiz</a>
+      <a href="#cards">Study cards</a>
+      <a href="#confused">Often confused</a>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+  <section class="view" id="v-quiz">
+    <div class="grid">
+      <div class="panel" id="qcard"></div>
+      <aside class="side">
+        <div class="panel">
+          <h3>Patterns to include</h3>
+          <div class="chips" id="cats"></div>
+          <label class="tog"><input type="checkbox" id="drill"> Focus on my weak spots</label>
+          <label class="tog" id="hardWrap"><input type="checkbox" id="hard"> Hide method names too (harder)</label>
+          <p class="mute">Keys: 1–4 to answer, Enter for the next question.</p>
+        </div>
+        <div class="panel">
+          <h3>Weak spots</h3>
+          <div class="weak" id="weak"></div>
+          <div class="row" style="margin-top:12px"><button class="btn ghost" id="reset">Reset progress</button></div>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section class="view" id="v-cards">
+    <div class="cards">
+      <div class="plist" id="plist"></div>
+      <div class="panel" id="pcard"></div>
+    </div>
+  </section>
+  <section class="view" id="v-confused">
+    <h2>Patterns that are easy to mix up</h2>
+    <p class="sub" style="margin-bottom:18px">Each pair side by side, with the one difference to remember.</p>
+    <div class="pairs" id="pairs"></div>
+  </section>
+  <p class="mute" style="margin-top:28px">Diagrams follow the book's structure diagrams in standard UML: italics mark abstract classes.</p>
+</main>
+<script>
+{
+// ---------- Pattern data ----------
+// uml.c: [id/name, x(col), y(row), members ('#' = attribute), flags ('a' abstract, 'k' keep name when hidden)]
+// uml.r: [from, to, type, label, via, lane]  types: inh (from=child), ass, agg (diamond at from), cre (dashed "creates")
+const P=[
+{id:'abstract-factory',name:'Abstract Factory',cat:'Creational',
+intent:'Provide an interface for creating families of related or dependent objects without specifying their concrete classes.',
+use:[{t:'A system should be independent of how its products are created, composed and represented.',also:['prototype','builder','factory-method']},"A system should be configured with one of several families of products.","A family of related products is designed to be used together, and you need to enforce that they are used together.","You want to ship a class library of products that reveals only their interfaces, not their implementations."],
+sc:['A UI toolkit must support two look-and-feel standards. Every window, scroll bar and button must come from the same look, and application code must never name a concrete widget class.','An app supports SQL Server and PostgreSQL. Each database needs its own Connection, Command and Transaction objects, and mixing a Postgres command with a SQL Server connection must be impossible.','A game has "medieval" and "sci-fi" themes, chosen once at start-up. Each theme supplies a matching soldier, building and vehicle.'],
+parts:[['AbstractFactory','declares an operation for creating each abstract product'],['ConcreteFactory','creates the products of one family'],['AbstractProduct','declares the interface for one kind of product'],['ConcreteProduct','a product made by the matching concrete factory'],['Client','uses only the abstract factory and abstract product interfaces']],
+uml:{c:[['Client',2.5,-.8,[],'k'],['AbstractFactory',.5,0,['CreateProductA()','CreateProductB()'],'a'],['ConcreteFactory1',0,1,['CreateProductA()','CreateProductB()']],['ConcreteFactory2',1.1,1,['CreateProductA()','CreateProductB()']],['AbstractProductA',2.5,0,[],'a'],['ProductA2',2.1,1,[]],['ProductA1',3,1,[]],['AbstractProductB',4.4,0,[],'a'],['ProductB2',4,1,[]],['ProductB1',4.9,1,[]]],
+r:[['ConcreteFactory1','AbstractFactory','inh'],['ConcreteFactory2','AbstractFactory','inh'],['ProductA1','AbstractProductA','inh'],['ProductA2','AbstractProductA','inh'],['ProductB1','AbstractProductB','inh'],['ProductB2','AbstractProductB','inh'],['Client','AbstractFactory','ass'],['Client','AbstractProductA','ass'],['Client','AbstractProductB','ass'],['ConcreteFactory1','ProductA1','cre','','below',0],['ConcreteFactory1','ProductB1','cre','','below',2],['ConcreteFactory2','ProductA2','cre','','below',1],['ConcreteFactory2','ProductB2','cre','','below',3]]}},
+{id:'builder',name:'Builder',cat:'Creational',
+intent:'Separate the construction of a complex object from its representation so that the same construction process can create different representations.',
+use:['The algorithm for creating a complex object should be independent of the parts that make it up and how they are assembled.','The construction process must allow different representations of the object that is built.'],
+sc:['A reader parses RTF documents and must convert them to plain ASCII, to TeX, or to an editable text widget. The parsing steps are the same; only the output differs.','A report generator always produces a header, rows, totals and a footer, in that order, but must output HTML, PDF or plain text.','A maze game builds a maze step by step (add room, add door). The same building code should produce a real maze, or just count the rooms and doors.'],
+parts:[['Builder','abstract interface for creating parts of a Product'],['ConcreteBuilder','builds and assembles the parts, keeps the representation, provides GetResult()'],['Director','constructs the object using the Builder interface'],['Product','the complex object under construction']],
+uml:{c:[['Director',0,0,['Construct()']],['Builder',1.5,0,['BuildPart()'],'a'],['ConcreteBuilder',1.5,1,['BuildPart()','GetResult()']],['Product',2.9,1,[]]],
+r:[['Director','Builder','agg','builder'],['ConcreteBuilder','Builder','inh'],['ConcreteBuilder','Product','cre']]}},
+{id:'factory-method',name:'Factory Method',cat:'Creational',
+intent:'Define an interface for creating an object, but let subclasses decide which class to instantiate. Factory Method lets a class defer instantiation to subclasses.',
+use:["A class can't anticipate the class of objects it must create.",'A class wants its subclasses to specify the objects it creates.','Classes delegate responsibility to one of several helper subclasses, and you want to localize the knowledge of which one is used.'],
+sc:['A framework\'s Application class knows when a new document must be created, but not which kind. A drawing app and a spreadsheet app each subclass Application and override one method to create their own Document.','A Logistics base class plans deliveries the same way every time, but RoadLogistics must create Trucks and SeaLogistics must create Ships. The base class calls an overridable create method.','Each Figure subclass (Line, Text) creates its own matching Manipulator when the user drags it, through a createManipulator() method that subclasses override.'],
+parts:[['Product','interface of objects the factory method creates'],['ConcreteProduct','implements Product'],['Creator','declares the factory method; may call it in its other operations'],['ConcreteCreator','overrides the factory method to return a ConcreteProduct']],
+uml:{c:[['Product',0,0,[],'a'],['ConcreteProduct',0,1,[]],['Creator',1.7,0,['FactoryMethod()','AnOperation()'],'a'],['ConcreteCreator',1.7,1,['FactoryMethod()']]],
+r:[['ConcreteProduct','Product','inh'],['ConcreteCreator','Creator','inh'],['ConcreteCreator','ConcreteProduct','cre']]}},
+{id:'prototype',name:'Prototype',cat:'Creational',
+intent:'Specify the kinds of objects to create using a prototypical instance, and create new objects by copying this prototype.',
+use:["The classes to instantiate are specified at run time, for example by dynamic loading.","You want to avoid building a hierarchy of creator classes that parallels the hierarchy of products.","Instances of a class can have only a few different combinations of state, so it is easier to keep a few ready-made instances and copy them than to build each one by hand."],
+sc:['A music score editor has a palette tool for each note and staff. Rather than a tool subclass per musical object, each tool holds an example object and copies it.','Setting up a monster in a level editor takes many expensive steps. Designers configure a few sample monsters, and the spawner makes copies of them at run time.','Plugins loaded at run time register sample objects. The host must create more of them without knowing their classes at compile time.'],
+parts:[['Prototype','declares an interface for cloning itself'],['ConcretePrototype','implements cloning itself'],['Client','creates a new object by asking a prototype to clone itself']],
+uml:{c:[['Client',0,0,['Operation()'],'k'],['Prototype',1.6,0,['Clone()'],'a'],['ConcretePrototype1',1.05,1,['Clone()']],['ConcretePrototype2',2.2,1,['Clone()']]],
+r:[['Client','Prototype','ass','prototype'],['ConcretePrototype1','Prototype','inh'],['ConcretePrototype2','Prototype','inh']]}},
+{id:'singleton',name:'Singleton',cat:'Creational',
+intent:'Ensure a class only has one instance, and provide a global point of access to it.',
+use:['There must be exactly one instance of a class, and clients must reach it from a well-known access point.','The sole instance should be extensible by subclassing, and clients should use the extended instance without changing their code.'],
+sc:['There must be exactly one print spooler, and every part of the program needs to reach it without passing it around.','An app\'s settings are loaded from disk once. Every module must read the same object, and nobody should be able to construct a second copy.','A game has one audio mixer that owns the sound card. A second mixer would fight the first for the device.'],
+parts:[['Singleton','defines a static Instance() operation that returns its unique instance, and may create it']],
+uml:{c:[['Singleton',0,0,['#static uniqueInstance','#singletonData','static Instance()','SingletonOperation()','GetSingletonData()']]],r:[]}},
+{id:'adapter',name:'Adapter',cat:'Structural',
+intent:'Convert the interface of a class into another interface clients expect. Adapter lets classes work together that couldn\'t otherwise because of incompatible interfaces.',
+use:["You want to use an existing class, and its interface doesn't match the one you need.","You want a reusable class that cooperates with unrelated or unforeseen classes that have incompatible interfaces.","You need to use several existing subclasses, and making each one fit by subclassing is impractical, so one wrapper object should make their parent class fit instead."],
+sc:['A drawing editor expects every shape to provide BoundingBox() and CreateManipulator(). A third-party TextView class already displays text well but offers GetExtent() instead.','Checkout code calls paymentGateway.charge(amount). You must switch to a vendor SDK whose method is submitPayment(cents, currency), and you can change neither side.','A legacy stock feed produces XML, and a new charting library only accepts JSON data series. Neither can be modified.'],
+parts:[['Target','the domain-specific interface the Client uses'],['Client','works with objects that conform to Target'],['Adaptee','an existing interface that needs adapting'],['Adapter','adapts Adaptee to Target (object adapter: holds an Adaptee; class adapter: inherits from it)']],
+uml:{c:[['Client',0,0,[],'k'],['Target',1.4,0,['Request()'],'a'],['Adapter',1.4,1,['Request()']],['Adaptee',2.8,1,['SpecificRequest()']]],
+r:[['Client','Target','ass'],['Adapter','Target','inh'],['Adapter','Adaptee','ass','adaptee']]}},
+{id:'bridge',name:'Bridge',cat:'Structural',
+intent:'Decouple an abstraction from its implementation so that the two can vary independently.',
+use:[{t:'You want to avoid a permanent binding between an abstraction and its implementation, for example so the implementation can be chosen or switched at run time.',also:['strategy']},"Both the abstractions and their implementations should be extensible by subclassing, independently of each other.","Changes in the implementation of an abstraction should have no impact on clients.",{t:'Two independent dimensions (such as kind of window and windowing platform) would otherwise multiply into one subclass per combination.',also:['decorator']},"You want to share one implementation among several objects and hide this from clients."],
+sc:['Window types (IconWindow, TransientWindow) must run on two windowing systems. One subclass per window type per platform would double the class count each time either side grows.','Remote controls (basic, advanced) must work with many devices (TV, radio). You want to add new remotes and new devices independently of each other.','Shapes (circle, square) must be drawn by either a vector or a raster renderer, chosen at run time, without classes like CircleVector, CircleRaster, SquareVector.'],
+parts:[['Abstraction','defines the abstraction\'s interface; holds a reference to an Implementor'],['RefinedAbstraction','extends the Abstraction interface'],['Implementor','interface for implementation classes, usually primitive operations'],['ConcreteImplementor','implements Implementor']],
+uml:{c:[['Client',0,0,[],'k'],['Abstraction',1.3,0,['Operation()'],'a'],['Implementor',3.1,0,['OperationImp()'],'a'],['RefinedAbstraction',1.3,1,[]],['ConcreteImplementorA',2.55,1,['OperationImp()']],['ConcreteImplementorB',3.75,1,['OperationImp()']]],
+r:[['Client','Abstraction','ass'],['Abstraction','Implementor','agg','imp'],['RefinedAbstraction','Abstraction','inh'],['ConcreteImplementorA','Implementor','inh'],['ConcreteImplementorB','Implementor','inh']]}},
+{id:'composite',name:'Composite',cat:'Structural',
+intent:'Compose objects into tree structures to represent part-whole hierarchies. Composite lets clients treat individual objects and compositions of objects uniformly.',
+use:['You want to represent part-whole hierarchies of objects.','You want clients to ignore the difference between compositions of objects and individual objects.'],
+sc:['A drawing editor groups lines, rectangles and text into pictures, and pictures can contain other pictures. The code that draws or moves things should not care which one it has.','A file system has files and folders, and folders hold files and other folders. size() must work on either, summing recursively.','An org chart has employees and departments. A department\'s salary cost is the sum of its members, some of which are sub-departments.'],
+parts:[['Component','interface for objects in the tree, with default child-management operations'],['Leaf','an object with no children'],['Composite','stores child components and implements child operations'],['Client','manipulates objects through the Component interface']],
+uml:{c:[['Client',0,0,[],'k'],['Component',1.5,0,['Operation()','Add(Component)','Remove(Component)','GetChild(int)'],'a'],['Leaf',.9,1,['Operation()']],['Composite',2.1,1,['Operation()','Add(Component)','Remove(Component)','GetChild(int)']]],
+r:[['Client','Component','ass'],['Leaf','Component','inh'],['Composite','Component','inh'],['Composite','Component','agg','children','right']]}},
+{id:'decorator',name:'Decorator',cat:'Structural',
+intent:'Attach additional responsibilities to an object dynamically. Decorators provide a flexible alternative to subclassing for extending functionality.',
+use:["You want to add responsibilities to individual objects dynamically and transparently, without affecting other objects.","You need responsibilities that can be withdrawn again at run time.",{t:'Extension by subclassing is impractical because every combination of optional features would need its own subclass.',also:['bridge']}],
+sc:['A text view sometimes needs a border, sometimes a scroll bar, sometimes both, chosen at run time. Subclasses for every combination are out of the question.','A data stream can be compressed, encrypted and buffered in any combination, and each layer still looks like a plain stream to the caller.','A coffee shop\'s order system adds milk, syrup and whipped cream to drinks. Each add-on changes cost() and description(), and add-ons can be stacked.'],
+parts:[['Component','interface for objects that can have responsibilities added'],['ConcreteComponent','an object to which responsibilities can be attached'],['Decorator','holds a Component and conforms to its interface'],['ConcreteDecorator','adds responsibilities to the component']],
+uml:{c:[['Component',1,0,['Operation()'],'a'],['ConcreteComponent',.3,1,['Operation()']],['Decorator',1.7,1,['Operation()']],['ConcreteDecoratorA',1.15,2,['#addedState','Operation()']],['ConcreteDecoratorB',2.3,2,['Operation()','AddedBehavior()']]],
+r:[['ConcreteComponent','Component','inh'],['Decorator','Component','inh'],['Decorator','Component','agg','component','right'],['ConcreteDecoratorA','Decorator','inh'],['ConcreteDecoratorB','Decorator','inh']]}},
+{id:'facade',name:'Facade',cat:'Structural',
+intent:'Provide a unified interface to a set of interfaces in a subsystem. Facade defines a higher-level interface that makes the subsystem easier to use.',
+use:['You want a simple interface to a complex subsystem.','There are many dependencies between clients and the implementation classes of an abstraction, and you want to decouple them.','You want to layer your subsystems, with one entry point per layer.'],
+sc:['A compiler subsystem has Scanner, Parser, ProgramNode, BytecodeStream and CodeGenerator classes. Most clients just want to compile some code with one call.','Starting a home theater means dimming lights, lowering the screen, turning on the projector, setting the amp input and starting the player. You want one watchMovie() call.','A video conversion library has dozens of codec, buffer and muxer classes. Your app needs a single convert(file, format) entry point and should depend on nothing else.'],
+parts:[['Facade','knows which subsystem classes handle a request and delegates to them'],['Subsystem classes','do the real work; they have no knowledge of the facade']],
+uml:{c:[['Client',1,-.85,[],'k'],['Facade',1,0,[]],['SubsystemA',0,1,[]],['SubsystemB',1,1,[]],['SubsystemC',2,1,[]],['SubsystemD',.5,1.75,[]],['SubsystemE',1.5,1.75,[]]],
+r:[['Client','Facade','ass'],['Facade','SubsystemA','ass'],['Facade','SubsystemB','ass'],['Facade','SubsystemC','ass'],['SubsystemA','SubsystemD','ass'],['SubsystemB','SubsystemE','ass'],['SubsystemC','SubsystemE','ass']],
+z:{ids:['SubsystemA','SubsystemB','SubsystemC','SubsystemD','SubsystemE'],label:'subsystem classes'}}},
+{id:'flyweight',name:'Flyweight',cat:'Structural',
+intent:'Use sharing to support large numbers of fine-grained objects efficiently.',
+use:['An application uses a large number of objects, and storage costs are high because of the sheer quantity.','Most object state can be made extrinsic (passed in by the client).','Many groups of objects can be replaced by a few shared objects once extrinsic state is removed.','The application does not depend on object identity.'],
+sc:['A document editor wants every character to be an object, but a book has millions of characters. The glyph data for every letter "e" is identical; only its position differs.','A forest scene renders a million trees. Mesh and texture are the same for each tree species; only position and scale vary per tree.','A map shows 200,000 markers drawn from 12 icon images. Storing a copy of the image in every marker blows the memory budget.'],
+parts:[['Flyweight','interface through which flyweights receive extrinsic state'],['ConcreteFlyweight','shareable; stores only intrinsic state'],['UnsharedConcreteFlyweight','not all flyweights need to be shared'],['FlyweightFactory','creates and manages flyweights, handing out shared ones'],['Client','keeps references to flyweights and computes or stores their extrinsic state']],
+uml:{c:[['FlyweightFactory',0,0,['GetFlyweight(key)']],['Flyweight',1.8,0,['Operation(extrinsicState)'],'a'],['Client',0,1,[],'k'],['ConcreteFlyweight',1.2,1,['#intrinsicState','Operation(extrinsicState)']],['UnsharedConcreteFlyweight',2.55,1,['#allState','Operation(extrinsicState)']]],
+r:[['FlyweightFactory','Flyweight','agg','flyweights'],['ConcreteFlyweight','Flyweight','inh'],['UnsharedConcreteFlyweight','Flyweight','inh'],['Client','FlyweightFactory','ass'],['Client','ConcreteFlyweight','ass'],['Client','UnsharedConcreteFlyweight','ass','','below',0]]}},
+{id:'proxy',name:'Proxy',cat:'Structural',
+intent:'Provide a surrogate or placeholder for another object to control access to it.',
+use:["You need a local representative for an object that lives in a different address space, such as another process or server.","An expensive object should be created only when it is actually needed, while clients hold a stand-in from the start.","You need to control access to an object, for example when different callers have different access rights.","Every access to an object should trigger extra housekeeping, such as counting references, loading it from storage on first use, or locking it."],
+sc:['A document contains large images that are slow to load. The editor should open instantly and load each image only when it is actually drawn.','Clients call methods on an object that actually lives on another server. A local stand-in with the same interface forwards each call over the network.','Only admins may call delete() on a repository. Other users get the same interface, but calls are checked before they reach the real object.'],
+parts:[['Subject','common interface for RealSubject and Proxy'],['RealSubject','the real object the proxy represents'],['Proxy','keeps a reference to the RealSubject and controls access to it']],
+uml:{c:[['Client',0,0,[],'k'],['Subject',1.5,0,['Request()'],'a'],['RealSubject',1,1,['Request()']],['Proxy',2.1,1,['Request()']]],
+r:[['Client','Subject','ass'],['RealSubject','Subject','inh'],['Proxy','Subject','inh'],['Proxy','RealSubject','ass','realSubject']]}},
+{id:'chain',name:'Chain of Responsibility',cat:'Behavioral',
+intent:'Avoid coupling the sender of a request to its receiver by giving more than one object a chance to handle the request. Chain the receiving objects and pass the request along the chain until an object handles it.',
+use:["More than one object may handle a request, and the handler isn't known in advance.",'You want to send a request to one of several objects without naming the receiver.','The set of objects that can handle a request should be specified dynamically.'],
+sc:['A user clicks help on a button. If the button has no help text, its dialog should answer; if the dialog has none, the application shows general help.','An expense request goes to a team lead, who approves up to $1,000 or passes it on to a manager, who approves up to $10,000 or passes it on to a director.','A support ticket goes to a bot first; if the bot can\'t resolve it, to level-1 staff; if they can\'t, to an engineer. The sender never knows who will answer.'],
+parts:[['Handler','interface for handling requests; optionally holds the successor link'],['ConcreteHandler','handles requests it is responsible for, otherwise forwards to its successor'],['Client','sends the request to the first handler in the chain']],
+uml:{c:[['Client',0,0,[],'k'],['Handler',1.4,0,['HandleRequest()'],'a'],['ConcreteHandler1',.85,1,['HandleRequest()']],['ConcreteHandler2',2,1,['HandleRequest()']]],
+r:[['Client','Handler','ass'],['Handler','Handler','ass','successor','self'],['ConcreteHandler1','Handler','inh'],['ConcreteHandler2','Handler','inh']]}},
+{id:'command',name:'Command',cat:'Behavioral',
+intent:'Encapsulate a request as an object, thereby letting you parameterize clients with different requests, queue or log requests, and support undoable operations.',
+use:["You want to parameterize objects with an action to perform, as an object-oriented replacement for callbacks.","You want to specify, queue and execute requests at different times.",{t:'You want to support undoing operations.',also:['memento']},"You want to log changes so they can be reapplied after a system crash.","You want to structure a system around high-level operations built on primitive ones, such as transactions."],
+sc:['Menu items and toolbar buttons in a toolkit must trigger application actions the toolkit knows nothing about, and the user must be able to undo them.','A job scheduler stores requests in a queue and runs them later on worker threads, retrying the ones that fail.','A smart-home remote has programmable buttons. Each button is assigned an action object (lights on, garage open) that can be swapped at run time and logged.'],
+parts:[['Command','declares an interface for executing an operation'],['ConcreteCommand','binds a Receiver to an action; implements Execute()'],['Client','creates a ConcreteCommand and sets its receiver'],['Invoker','asks the command to carry out the request'],['Receiver','knows how to perform the work']],
+uml:{c:[['Client',0,0,[],'k'],['Invoker',1.3,0,[]],['Command',2.6,0,['Execute()'],'a'],['Receiver',0,1,['Action()']],['ConcreteCommand',2.6,1,['#state','Execute()']]],
+r:[['Invoker','Command','agg'],['ConcreteCommand','Command','inh'],['Client','Receiver','ass'],['Client','ConcreteCommand','cre'],['ConcreteCommand','Receiver','ass','receiver']]}},
+{id:'interpreter',name:'Interpreter',cat:'Behavioral',
+intent:'Given a language, define a representation for its grammar along with an interpreter that uses the representation to interpret sentences in the language.',
+use:["There is a simple language to process, and its sentences can be represented as abstract syntax trees.","The grammar is simple and efficiency is not a critical concern, so each grammar rule can become its own class."],
+sc:['Users type search patterns like raining & (dogs | cats)*. Each grammar rule becomes a class, and the resulting syntax tree is evaluated against text.','A spreadsheet must evaluate formulas such as (A1 + B2) * 3, built from a small grammar of numbers, cell references and operators.','Admins write simple rules like age > 18 AND country = "US". Each rule is parsed into a tree of expression objects and evaluated against each customer record.'],
+parts:[['AbstractExpression','declares Interpret(), common to all nodes'],['TerminalExpression','interprets terminal symbols of the grammar'],['NonterminalExpression','one class per grammar rule; holds sub-expressions'],['Context','global information for the interpreter'],['Client','builds the syntax tree and calls Interpret()']],
+uml:{c:[['Client',0,0,[],'k'],['Context',0,1,[]],['AbstractExpression',1.6,0,['Interpret(Context)'],'a'],['TerminalExpression',1.15,1,['Interpret(Context)']],['NonterminalExpression',2.35,1,['Interpret(Context)']]],
+r:[['Client','Context','ass'],['Client','AbstractExpression','ass'],['TerminalExpression','AbstractExpression','inh'],['NonterminalExpression','AbstractExpression','inh'],['NonterminalExpression','AbstractExpression','agg','','right']]}},
+{id:'iterator',name:'Iterator',cat:'Behavioral',
+intent:'Provide a way to access the elements of an aggregate object sequentially without exposing its underlying representation.',
+use:["You want to access a collection's contents without exposing its internal representation.","You want to support several simultaneous traversals of the same collection.","You want one uniform interface for traversing different collection structures."],
+sc:['A List and a SkipList should be traversed by the same client loop, and two loops must be able to walk the same list at the same time.','A tree collection must offer in-order and breadth-first traversal without exposing its node structure to callers.','A REST API returns results 100 at a time. Callers want to loop with hasNext() and next() and never deal with page tokens.'],
+parts:[['Iterator','interface for accessing and traversing elements'],['ConcreteIterator','implements Iterator and tracks the current position'],['Aggregate','declares an interface for creating an Iterator'],['ConcreteAggregate','returns a matching ConcreteIterator']],
+uml:{c:[['Aggregate',0,0,['CreateIterator()'],'a'],['Client',1.4,0,[],'k'],['Iterator',2.8,0,['First()','Next()','IsDone()','CurrentItem()'],'a'],['ConcreteAggregate',0,1.1,['CreateIterator()']],['ConcreteIterator',2.8,1.1,[]]],
+r:[['Client','Aggregate','ass'],['Client','Iterator','ass'],['ConcreteAggregate','Aggregate','inh'],['ConcreteIterator','Iterator','inh'],['ConcreteAggregate','ConcreteIterator','cre','','below',0],['ConcreteIterator','ConcreteAggregate','ass']]}},
+{id:'mediator',name:'Mediator',cat:'Behavioral',
+intent:'Define an object that encapsulates how a set of objects interact. Mediator promotes loose coupling by keeping objects from referring to each other explicitly, and it lets you vary their interaction independently.',
+use:['A set of objects communicate in well-defined but complex ways, and the dependencies are unstructured and hard to follow.','Reusing an object is hard because it refers to and talks with many other objects.','Behavior spread across several classes should be customizable without a lot of subclassing.'],
+sc:['In a font dialog, choosing a font family changes the size list, enables the bold checkbox and updates the preview. The widgets must not know about each other.','Aircraft never talk to each other about runway use. Every plane talks only to the control tower, which coordinates all of them.','In a chat room, users send messages to the room object, which decides who receives them. Users hold no references to each other.'],
+parts:[['Mediator','interface for communicating with Colleague objects'],['ConcreteMediator','coordinates the colleagues and knows each of them'],['Colleague','each colleague knows its mediator and talks to it instead of to other colleagues']],
+uml:{c:[['Mediator',0,0,[],'a'],['Colleague',1.6,0,[],'a'],['ConcreteMediator',0,1,[]],['ConcreteColleague1',1.15,1,[]],['ConcreteColleague2',2.3,1,[]]],
+r:[['Colleague','Mediator','ass','mediator'],['ConcreteMediator','Mediator','inh'],['ConcreteColleague1','Colleague','inh'],['ConcreteColleague2','Colleague','inh'],['ConcreteMediator','ConcreteColleague1','ass'],['ConcreteMediator','ConcreteColleague2','ass','','below',0]]}},
+{id:'memento',name:'Memento',cat:'Behavioral',
+intent:'Without violating encapsulation, capture and externalize an object\'s internal state so that the object can be restored to this state later.',
+use:["A snapshot of an object's state must be saved so the object can be restored to it later, and a direct interface for reading that state would expose implementation details and break encapsulation.",{t:'Undo or rollback needs an object\'s private state saved and restored, without letting the code that stores it see inside.',also:['command']}],
+sc:['A drawing editor\'s constraint solver has complex internal state. Undo must put it back exactly as it was, but no other object may see or touch that state.','A game saves checkpoints. The save system stores and hands back opaque checkpoint objects but must never read the player\'s private fields.','A form wizard lets the user go back to any earlier step and restores the form exactly as it was, without exposing the form\'s internals to the navigation code.'],
+parts:[['Memento','stores the originator\'s internal state; only the originator can read it'],['Originator','creates a memento of its current state and restores itself from one'],['Caretaker','keeps mementos safe but never examines their contents']],
+uml:{c:[['Originator',0,0,['#state','SetMemento(Memento m)','CreateMemento()']],['Memento',1.55,0,['#state','GetState()','SetState()']],['Caretaker',2.9,0,[]]],
+r:[['Originator','Memento','cre'],['Caretaker','Memento','agg','memento']]}},
+{id:'observer',name:'Observer',cat:'Behavioral',
+intent:'Define a one-to-many dependency between objects so that when one object changes state, all its dependents are notified and updated automatically.',
+use:['An abstraction has two aspects, one dependent on the other, and you want to vary and reuse them independently.','A change to one object requires changing others, and you don\'t know how many.','An object should notify other objects without assuming who they are.'],
+sc:['A spreadsheet\'s data is shown as a table, a bar chart and a pie chart at once. Editing a number must update all three, and new views can be added later.','When an order ships, email, analytics and inventory services must all react, and the Order class must not know which services exist.','A stock price changes, and any number of on-screen widgets subscribed to that stock redraw themselves.'],
+parts:[['Subject','knows its observers; offers Attach/Detach'],['Observer','defines the Update() interface'],['ConcreteSubject','stores the state of interest; notifies observers when it changes'],['ConcreteObserver','keeps a reference to the subject and keeps its own state in sync']],
+uml:{c:[['Subject',0,0,['Attach(Observer)','Detach(Observer)','Notify()'],'a'],['Observer',2,0,['Update()'],'a'],['ConcreteSubject',0,1,['#subjectState','GetState()','SetState()']],['ConcreteObserver',2,1,['#observerState','Update()']]],
+r:[['Subject','Observer','ass','observers'],['ConcreteSubject','Subject','inh'],['ConcreteObserver','Observer','inh'],['ConcreteObserver','ConcreteSubject','ass','subject']]}},
+{id:'state',name:'State',cat:'Behavioral',
+intent:'Allow an object to alter its behavior when its internal state changes. The object will appear to change its class.',
+use:["An object's behavior depends on its current condition, and it must change its behavior at run time as that condition changes.",{t:'Operations have large, multipart conditional statements that all branch on the object\'s current mode.',also:['strategy']}],
+sc:['A TCP connection responds to open(), close() and acknowledge() differently when it is Established, Listening or Closed, and the switch statements are getting out of hand.','A vending machine behaves differently in NoCoin, HasCoin, Sold and SoldOut modes, and inserting a coin moves it from one mode to the next.','A document moves Draft → Review → Published. publish() does something different in each phase, and the phase advances itself.'],
+parts:[['Context','the interface clients use; holds the current ConcreteState'],['State','interface for behavior tied to one state of the Context'],['ConcreteState','implements the behavior of one state, and may set the next state']],
+uml:{c:[['Context',0,0,['Request()']],['State',1.6,0,['Handle()'],'a'],['ConcreteStateA',1.1,1,['Handle()']],['ConcreteStateB',2.15,1,['Handle()']]],
+r:[['Context','State','agg','state'],['ConcreteStateA','State','inh'],['ConcreteStateB','State','inh']]}},
+{id:'strategy',name:'Strategy',cat:'Behavioral',
+intent:'Define a family of algorithms, encapsulate each one, and make them interchangeable. Strategy lets the algorithm vary independently from clients that use it.',
+use:['Many related classes differ only in their behavior.','You need different variants of an algorithm.','An algorithm uses data that clients should not know about.',{t:'A class defines many behaviors that appear as multiple conditional statements in its operations.',also:['state']}],
+sc:['A text Composition can break lines with a simple, a TeX-quality or a fixed-width algorithm, and the client picks which one to use.','A navigation app computes routes for driving, walking or cycling. The user picks the mode, and the navigator delegates route building to it.','Checkout lets the shop pick how shipping is calculated (flat rate, by weight, free over $50), swappable without touching the Cart class.'],
+parts:[['Strategy','common interface for all supported algorithms'],['ConcreteStrategy','implements one algorithm'],['Context','is configured with a ConcreteStrategy and calls it']],
+uml:{c:[['Context',0,0,['ContextInterface()']],['Strategy',1.75,0,['AlgorithmInterface()'],'a'],['ConcreteStrategyA',.75,1,['AlgorithmInterface()']],['ConcreteStrategyB',1.75,1,['AlgorithmInterface()']],['ConcreteStrategyC',2.75,1,['AlgorithmInterface()']]],
+r:[['Context','Strategy','agg','strategy'],['ConcreteStrategyA','Strategy','inh'],['ConcreteStrategyB','Strategy','inh'],['ConcreteStrategyC','Strategy','inh']]}},
+{id:'template-method',name:'Template Method',cat:'Behavioral',
+intent:'Define the skeleton of an algorithm in an operation, deferring some steps to subclasses. Template Method lets subclasses redefine certain steps of an algorithm without changing the algorithm\'s structure.',
+use:["Implement the invariant parts of an algorithm once and leave the varying parts to subclasses.","Factor common behavior among subclasses into one class to avoid duplicated code.","You want to control how subclasses extend an algorithm, allowing extension only at specific points."],
+sc:['Application.OpenDocument() always checks the file can be opened, creates the document, adds it and reads it. Only the "can open" and "create" steps differ per application subclass.','Importers for CSV, JSON and XML all open, parse, validate and save, in that order. Only parsing differs, and the order of steps must never change.','A test framework\'s base class runs setUp(), the test, then tearDown() in a fixed order. Each test class only fills in those steps.'],
+parts:[['AbstractClass','defines abstract primitive operations and implements the template method, the skeleton that calls them'],['ConcreteClass','implements the primitive operations']],
+uml:{c:[['AbstractClass',0,0,['TemplateMethod()','PrimitiveOperation1()','PrimitiveOperation2()'],'a'],['ConcreteClass',0,1.1,['PrimitiveOperation1()','PrimitiveOperation2()']]],
+r:[['ConcreteClass','AbstractClass','inh']]}},
+{id:'visitor',name:'Visitor',cat:'Behavioral',
+intent:'Represent an operation to be performed on the elements of an object structure. Visitor lets you define a new operation without changing the classes of the elements on which it operates.',
+use:['An object structure contains many classes with differing interfaces, and you want operations that depend on their concrete classes.','Many distinct, unrelated operations must be performed on the structure, and you don\'t want to pollute its classes with them.','The classes of the structure rarely change, but you often add new operations over it.'],
+sc:['A compiler\'s syntax tree has stable node classes. You keep adding operations (type checking, pretty printing, code generation) and don\'t want to edit every node class each time.','An insurance app has fixed customer types (bank, resident, company) and keeps adding exports (XML report, PDF, risk score) that behave differently per type.','A CAD model contains circles, polygons and groups. Area calculation, SVG export and JSON export should each be one separate class, without touching the shape classes.'],
+parts:[['Visitor','declares a Visit operation for each ConcreteElement class'],['ConcreteVisitor','implements one operation across all element classes'],['Element','defines Accept(Visitor)'],['ConcreteElement','implements Accept() by calling the visitor\'s matching Visit'],['ObjectStructure','can enumerate its elements and lets visitors visit them']],
+uml:{c:[['Client',0,0,[],'k'],['Visitor',2,0,['VisitConcreteElementA(e)','VisitConcreteElementB(e)'],'a'],['ConcreteVisitor1',1.4,1,['VisitConcreteElementA(e)','VisitConcreteElementB(e)']],['ConcreteVisitor2',2.75,1,['VisitConcreteElementA(e)','VisitConcreteElementB(e)']],['ObjectStructure',0,2,[]],['Element',2,2,['Accept(Visitor v)'],'a'],['ConcreteElementA',1.4,3,['Accept(Visitor v)','OperationA()']],['ConcreteElementB',2.6,3,['Accept(Visitor v)','OperationB()']]],
+r:[['Client','Visitor','ass'],['Client','ObjectStructure','ass'],['ObjectStructure','Element','ass'],['ConcreteVisitor1','Visitor','inh'],['ConcreteVisitor2','Visitor','inh'],['ConcreteElementA','Element','inh'],['ConcreteElementB','Element','inh']]}}
+];
+const PAIRS=[
+['state','strategy','Same class diagram, different intent. State objects stand for the context\'s current condition, and they often switch the context to the next state themselves; the client rarely picks them. Strategies are interchangeable algorithms that the client chooses, and they don\'t know about each other.',1],
+['adapter','bridge','Adapter is applied after the fact, to make two existing, mismatched interfaces work together. Bridge is designed up front, so an abstraction and its implementation can grow independently.'],
+['decorator','proxy','Both wrap an object behind the same interface. Decorator adds responsibilities and is meant to be stacked by the client. Proxy controls access to its real subject (lazy loading, remote calls, protection) and usually manages it itself.'],
+['adapter','decorator','Adapter changes an object\'s interface. Decorator keeps the interface the same and adds behavior.'],
+['adapter','proxy','Adapter gives its object a different interface. Proxy offers exactly the same interface as its subject.'],
+['composite','decorator','Both use recursive composition through a shared interface. Composite holds many children so a group can be treated like one object. Decorator wraps exactly one component to add behavior.'],
+['factory-method','abstract-factory','Factory Method uses inheritance: a subclass overrides one method to create one product. Abstract Factory is an object that creates a whole family of related products; it is often implemented with factory methods.'],
+['abstract-factory','builder','Abstract Factory returns each product right away and is about families of products. Builder assembles one complex object step by step and returns it at the end.'],
+['prototype','factory-method','Factory Method needs a creator subclass for each product. Prototype creates objects by cloning a configured instance, so no parallel creator hierarchy is needed.'],
+['facade','mediator','Facade gives clients a simpler interface to a subsystem, and the subsystem doesn\'t know the facade exists (one-way). Mediator coordinates peers that all talk through it (two-way).'],
+['facade','adapter','Facade defines a new, simpler interface over many classes. Adapter makes one existing class fit an interface that already exists.'],
+['mediator','observer','Mediator centralizes how a known set of colleagues interact. Observer broadcasts changes from one subject to any number of subscribers. The two are often combined.'],
+['command','strategy','Command packages a request (what to do, and to which receiver) so it can be queued, logged or undone. Strategy packages one way of doing a job inside a context.'],
+['template-method','strategy','Template Method varies steps of an algorithm through inheritance: subclasses override steps. Strategy varies the whole algorithm through composition: swap the object at run time.'],
+['chain','decorator','In Chain of Responsibility a handler may handle the request and stop the chain. In Decorator every wrapper does its part and always forwards to the component.'],
+['flyweight','singleton','Singleton means one instance of a class. Flyweight shares many instances, one per intrinsic state, handed out by a factory, with the varying state passed in.'],
+['iterator','visitor','Iterator walks through the elements of a collection. Visitor adds new operations over the elements of a structure, and often uses an iterator to reach them.'],
+['memento','command','Command undoes by running its action in reverse. Memento restores a saved snapshot of state. Commands often keep mementos to make undo possible.'],
+['interpreter','composite','Interpreter\'s syntax tree is a Composite. Interpreter adds a grammar: one class per rule, and Interpret() evaluates a sentence.']
+];
+const byId=Object.fromEntries(P.map(p=>[p.id,p]));
+const CATS=['Creational','Structural','Behavioral'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const $=id=>document.getElementById(id);
+const pairOf=(a,b)=>PAIRS.find(x=>(x[0]===a&&x[1]===b)||(x[0]===b&&x[1]===a));
+const confused=id=>PAIRS.filter(x=>x[0]===id||x[1]===id).map(x=>x[0]===id?x[1]:x[0]);
+const twin=(a,b)=>{const x=pairOf(a,b);return !!(x&&x[3])};
+
+// ---------- UML renderer ----------
+const COLW=172,ROWH=150;
+const mctx=document.createElement('canvas').getContext('2d');
+const measure=(t,bold)=>{if(!mctx)return t.length*(bold?7.6:7);mctx.font=(bold?'700 12.5px':'400 12px')+' "Red Hat Text",sans-serif';return mctx.measureText(t).width};
+let svgN=0;
+function umlSVG(p,mode){
+  const u=p.uml,anon=mode!=='full',hard=mode==='hard',n=++svgN;
+  const map={};let li=0;
+  u.c.forEach(c=>{if(!(c[4]||'').includes('k'))map[c[0]]='ABCDEFGHIJKLMNOP'[li++]});
+  const names=Object.keys(map).sort((a,b)=>b.length-a.length);
+  const pat=p.name.replace(/[\s-]/g,'');
+  let oi=0,ai=0;
+  const mem=m=>{
+    if(!anon)return m;
+    const isA=m[0]==='#',st=/static /.test(m);
+    if(hard){if(isA)return '#'+(st?'static ':'')+'attr'+(++ai);const args=((m.match(/\((.*)\)/)||[0,''])[1]).split(/[ ,]+/).filter(a=>map[a]).map(a=>map[a]);return (st?'static ':'')+'op'+(++oi)+'('+args.join(', ')+')'}
+    let s=m;names.forEach(k=>{s=s.replace(new RegExp('('+k+'|'+k[0].toLowerCase()+k.slice(1)+')(?![a-z])','g'),map[k])});return s.replace(new RegExp(pat,'gi'),'Op');
+  };
+  const B={};
+  u.c.forEach(c=>{
+    const nm=anon&&map[c[0]]?map[c[0]]:c[0];
+    const ms=c[3].map(mem),at=ms.filter(m=>m[0]==='#').map(m=>m.slice(1)),op=ms.filter(m=>m[0]!=='#');
+    const w=Math.max(84,measure(nm,1)+26,...ms.map(m=>measure(m)+22));
+    const h=27+(at.length?at.length*16+8:0)+(op.length?op.length*16+8:0);
+    const cx=c[1]*COLW,top=c[2]*ROWH;
+    B[c[0]]={nm,at,op,abs:(c[4]||'').includes('a'),w,h,cx,top,l:cx-w/2,r:cx+w/2,b:top+h,cy:top+h/2};
+  });
+  let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
+  const pt=(x,y)=>{x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)};
+  Object.values(B).forEach(b=>{pt(b.l,b.top);pt(b.r,b.b)});
+  const out=[],labels=[];
+  if(u.z){const zs=u.z.ids.map(i=>B[i]);const zl=Math.min(...zs.map(b=>b.l))-16,zt=Math.min(...zs.map(b=>b.top))-26,zr=Math.max(...zs.map(b=>b.r))+16,zb=Math.max(...zs.map(b=>b.b))+16;pt(zl,zt);pt(zr,zb);
+    out.push(`<rect x="${zl}" y="${zt}" width="${zr-zl}" height="${zb-zt}" rx="12" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-dasharray="5 4"/>`);
+    if(!anon)labels.push([zl+10,zt+16,u.z.label,'start'])}
+  // inheritance as book-style trees
+  const groups={};u.r.filter(r=>r[2]==='inh').forEach(r=>(groups[r[1]]=groups[r[1]]||[]).push(B[r[0]]));
+  Object.entries(groups).forEach(([pid,kids])=>{
+    const pb=B[pid],by=pb.b+24,xs=kids.map(k=>k.cx).concat(pb.cx);
+    let d=`M${Math.min(...xs)} ${by}H${Math.max(...xs)}M${pb.cx} ${by}V${pb.b+11}`;
+    kids.forEach(k=>{d+=`M${k.cx} ${k.top}V${by}`});
+    out.push(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M${pb.cx} ${pb.b}l-8 11h16z" fill="#17265a" stroke="currentColor" stroke-width="1.3"/>`);
+  });
+  const clip=(b,tx,ty)=>{const dx=tx-b.cx,dy=ty-b.cy;const s=Math.min(dx?(b.w/2)/Math.abs(dx):1e9,dy?(b.h/2)/Math.abs(dy):1e9);return [b.cx+dx*s,b.cy+dy*s]};
+  u.r.filter(r=>r[2]!=='inh').forEach(r=>{
+    const a=B[r[0]],b=B[r[1]],ty=r[2],lab=anon?'':(r[3]||''),via=r[4],lane=r[5]||0;
+    let d,lx,ly,an='middle';
+    if(via==='self'){const y=a.top+10;d=`M${a.r} ${y}h34v30h-34`;pt(a.r+40,y);lx=a.r+40;ly=y+19;an='start'}
+    else if(via==='right'){const X=Math.max(a.r,b.r)+26+lane*12,ay=a.top+13,byy=b.top+13;d=`M${a.r} ${ay}H${X}V${byy}H${b.r}`;pt(X+6,ay);lx=X+6;ly=(ay+byy)/2;an='start'}
+    else if(via==='below'){const Y=Math.max(a.b,b.b)+16+lane*11,ax=a.cx+(lane-1.5)*9,bx=b.cx+(lane-1.5)*9;d=`M${ax} ${a.b}V${Y}H${bx}V${b.b}`;pt(ax,Y+4);lx=(ax+bx)/2;ly=Y-4}
+    else if(Math.abs(a.top-b.top)<1){const y=a.top+13;const [sx,ex]=a.cx<b.cx?[a.r,b.l]:[a.l,b.r];d=`M${sx} ${y}H${ex}`;lx=(sx+ex)/2;ly=y-6}
+    else{const [sx,sy]=clip(a,b.cx,b.cy),[ex,ey]=clip(b,a.cx,a.cy);d=`M${sx} ${sy}L${ex} ${ey}`;lx=(sx+ex)/2+6;ly=(sy+ey)/2-4;an='start'}
+    const st=ty==='agg'?` marker-start="url(#dh${n})"`:'';
+    out.push(`<path d="${d}" fill="none" stroke="currentColor" stroke-width="1.3"${ty==='cre'?' stroke-dasharray="5 4"':''}${st} marker-end="url(#ar${n})"/>`);
+    if(lab)labels.push([lx,ly,lab,an]);
+  });
+  Object.values(B).forEach(b=>{
+    let s=`<rect x="${b.l}" y="${b.top}" width="${b.w}" height="${b.h}" rx="3" fill="#0f1a40" stroke="currentColor" stroke-width="1.4"/>`;
+    s+=`<text x="${b.cx}" y="${b.top+18}" text-anchor="middle" font-size="12.5" font-weight="700"${b.abs?' font-style="italic"':''} fill="currentColor">${esc(b.nm)}</text>`;
+    let y=b.top+27;
+    [b.at,b.op].forEach(list=>{if(!list.length)return;s+=`<path d="M${b.l} ${y}H${b.r}" stroke="currentColor" stroke-opacity=".7"/>`;list.forEach((m,i)=>{s+=`<text x="${b.l+11}" y="${y+16+i*16}" font-size="12" fill="currentColor" fill-opacity=".9">${esc(m)}</text>`});y+=list.length*16+8});
+    out.push(s);
+  });
+  labels.forEach(([x,y,t,a])=>{out.push(`<text x="${x}" y="${y}" text-anchor="${a}" font-size="12" font-style="italic" fill="#f7e463" paint-order="stroke" stroke="#17265a" stroke-width="4">${esc(t)}</text>`);pt(a==='start'?x+measure(t)+4:x+measure(t)/2,y)});
+  const m=14,W=x1-x0+2*m,H=y1-y0+2*m;
+  const desc=anon?'Unlabeled class diagram':`Class diagram of the ${p.name} pattern`;
+  return `<svg viewBox="${x0-m} ${y0-m} ${W} ${H}" role="img" aria-label="${esc(desc)}" style="max-width:${Math.round(W*1.05)}px;min-width:${Math.round(Math.min(W,560))}px"><defs><marker id="ar${n}" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10" fill="none" stroke="currentColor" stroke-width="1.4"/></marker><marker id="dh${n}" viewBox="0 0 18 10" refX="0" refY="5" markerWidth="18" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path d="M.7 5L9 .7L17.3 5L9 9.3Z" fill="#0f1a40" stroke="currentColor" stroke-width="1.3"/></marker></defs>${out.join('')}</svg>`;
+}
+const LEGEND='<div class="legend"><span>△ inherits from</span><span>◇→ holds / aggregates</span><span>→ refers to</span><span>⇢ dashed: creates</span><span><i>Italic</i>: abstract</span></div>';
+const tag=p=>`<span class="tag t-${p.cat}">${p.cat}</span>`;
+
+// ---------- Progress (this browser only) ----------
+const KEY='gof-study-v1';
+let S={s:{},streak:0,best:0};
+try{const j=JSON.parse(localStorage.getItem(KEY)||'null');if(j&&j.s)S=Object.assign(S,j)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+function record(id,ok){const e=S.s[id]||(S.s[id]=[0,0]);e[ok?0:1]++;S.streak=ok?S.streak+1:0;S.best=Math.max(S.best,S.streak);save();drawStats()}
+function drawStats(){
+  let r=0,w=0;Object.values(S.s).forEach(e=>{r+=e[0];w+=e[1]});
+  $('fAns').textContent=r+w;$('fAcc').textContent=r+w?Math.round(100*r/(r+w))+'%':'–';$('fStreak').textContent=S.streak;$('fBest').textContent=S.best;
+  const rows=P.map(p=>({p,e:S.s[p.id]||[0,0]})).filter(x=>x.e[1]).sort((a,b)=>b.e[1]/(b.e[0]+b.e[1])-a.e[1]/(a.e[0]+a.e[1])||b.e[1]-a.e[1]).slice(0,8);
+  $('weak').innerHTML=rows.length?rows.map(({p,e})=>`<div class="wr"><span>${esc(p.name)}</span><div class="bar"><i style="width:${Math.round(100*e[1]/(e[0]+e[1]))}%"></i></div><span class="mute" style="white-space:nowrap">${e[1]} missed of ${e[0]+e[1]}</span></div>`).join(''):'<p class="mute">No misses yet. Patterns you get wrong will show up here, and "Focus on my weak spots" will ask about them more often.</p>';
+}
+
+// ---------- Quiz ----------
+let cats=new Set(CATS),Q=null,recent=[];
+function pool(){return P.filter(p=>cats.has(p.cat))}
+function pick(){
+  const pl=pool();const cand=pl.filter(p=>!recent.includes(p.id));const list=cand.length?cand:pl;
+  const wt=p=>{if(!$('drill').checked)return 1;const e=S.s[p.id]||[0,0];return Math.max(1,1+3*e[1]-e[0])};
+  let t=list.reduce((s,p)=>s+wt(p),0)*Math.random();
+  for(const p of list){t-=wt(p);if(t<=0)return p}return list[list.length-1];
+}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rT=r=>typeof r==='string'?r:r.t;
+const rA=r=>typeof r==='string'?[]:r.also;
+function options(p,kind,excl=[]){
+  const ok=id=>!excl.includes(id)&&!(kind==='uml'&&twin(p.id,id));
+  const out=[p.id];
+  shuffle(confused(p.id).filter(ok)).slice(0,2).forEach(id=>out.push(id));
+  const rest=shuffle(P.map(x=>x.id).filter(id=>!out.includes(id)&&ok(id)));
+  rest.sort((x,y)=>(byId[y].cat===p.cat)-(byId[x].cat===p.cat));
+  while(out.length<4&&rest.length)out.push(rest.shift());
+  return shuffle(out);
+}
+// Pattern -> rule: one correct rule of p, three rules of other patterns (similar patterns first), one per pattern
+function ruleOptions(p,ri){
+  const near=confused(p.id);
+  const ids=shuffle(P.map(x=>x.id).filter(id=>id!==p.id));
+  ids.sort((x,y)=>((near.includes(y)?2:0)+(byId[y].cat===p.cat?1:0))-((near.includes(x)?2:0)+(byId[x].cat===p.cat?1:0)));
+  const out=[{id:p.id,i:ri}],seen=new Set([rT(p.use[ri])]);
+  for(const id of ids){
+    if(out.length>=4)break;
+    if(rA(p.use[ri]).includes(id))continue;
+    const ok=shuffle(byId[id].use.map((r,i)=>i)).filter(i=>!rA(byId[id].use[i]).includes(p.id)&&!seen.has(rT(byId[id].use[i])));
+    if(!ok.length)continue;
+    out.push({id,i:ok[0]});seen.add(rT(byId[id].use[ok[0]]));
+  }
+  return shuffle(out);
+}
+let mode='when';
+function newQ(){
+  const p=pick();recent=[p.id,...recent].slice(0,Math.min(6,pool().length-1));
+  const kind=mode==='when'?(Math.random()<.5?'rule':'pick'):mode;
+  const ri=Math.floor(Math.random()*p.use.length);
+  const opts=kind==='pick'?ruleOptions(p,ri):options(p,kind,kind==='rule'?rA(p.use[ri]):[]);
+  Q={p,kind,ri,opts,sc:p.sc[Math.floor(Math.random()*p.sc.length)],done:false,hard:$('hard').checked};
+  drawQ();
+}
+const QHEAD={uml:'Which pattern has this structure?',scenario:'Which pattern fits this situation?',rule:'Use which pattern when…',pick:'When should you use this pattern?'};
+function drawQ(){
+  const {p,kind,opts}=Q;
+  const head=`<div class="qhead"><span>${QHEAD[kind]}</span><span>${pool().length} patterns in play</span></div>`;
+  let body;
+  if(kind==='uml')body=`<div class="uml" id="qdia">${umlSVG(p,Q.hard?'hard':'anon')}</div>${LEGEND}<div style="height:16px"></div>`;
+  else if(kind==='rule')body=`<p class="scen">“${esc(rT(p.use[Q.ri]))}”</p>`;
+  else if(kind==='pick')body=`<p class="scen">When should you use <b>${esc(p.name)}</b>? ${tag(p)}</p>`;
+  else body=`<p class="scen">${esc(Q.sc)}</p>`;
+  const label=o=>kind==='pick'?esc(rT(byId[o.id].use[o.i])):esc(byId[o].name);
+  const ob=`<div class="opts${kind==='pick'?' one':''}">${opts.map((o,i)=>`<button class="opt${kind==='pick'?' long':''}" data-i="${i}"><kbd>${i+1}</kbd><span>${label(o)}</span></button>`).join('')}</div>`;
+  $('qcard').innerHTML=head+body+ob+'<div id="fb"></div>';
+  $('qcard').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.i));
+}
+function answer(ix){
+  if(!Q||Q.done||!(ix in Q.opts))return;Q.done=true;
+  const {p,kind}=Q,isP=kind==='pick',idOf=o=>isP?o.id:o;
+  const chId=idOf(Q.opts[ix]),ok=chId===p.id;record(p.id,ok);
+  $('qcard').querySelectorAll('.opt').forEach((b,i)=>{b.disabled=true;if(idOf(Q.opts[i])===p.id)b.classList.add('right');else if(i===ix)b.classList.add('wrong')});
+  if(kind==='uml')$('qdia').innerHTML=umlSVG(p,'full');
+  const pr=ok?null:pairOf(p.id,chId),ch=byId[chId];
+  const tw=PAIRS.filter(x=>x[3]&&(x[0]===p.id||x[1]===p.id)).map(x=>byId[x[0]===p.id?x[1]:x[0]].name);
+  let h=`<div class="fb"><div class="verdict ${ok?'ok':'no'}">${ok?'Correct':'Not quite'}: ${esc(p.name)}</div><p>${tag(p)} ${esc(p.intent)}</p>`;
+  if(kind!=='uml')h+=`<div class="why"><h3>Use ${esc(p.name)} when</h3><ul>${p.use.map((u,i)=>`<li>${(kind==='rule'||kind==='pick')&&i===Q.ri?`<span class="hl">${esc(rT(u))}</span>`:esc(rT(u))}</li>`).join('')}</ul></div>`;
+  if(!ok){
+    const lead=isP?`<p>The rule you picked is from <b>${esc(ch.name)}</b>.</p>`:'';
+    h+=`<div class="why"><h3>${esc(ch.name)} vs ${esc(p.name)}</h3>${lead}<p>${esc(pr?pr[2]:ch.name+': '+ch.intent)}</p></div>`;
+  }
+  if(kind==='uml'&&tw.length)h+=`<p class="mute">Note: ${esc(tw.join(', '))} has the same class diagram, so it was left out of the choices. Tell them apart by intent.</p>`;
+  if(kind!=='uml')h+=`<div class="uml">${umlSVG(p,'full')}</div>`;
+  h+=`<div class="row" style="margin-top:14px"><button class="btn" id="next">Next question</button><a class="mute" href="#cards" data-go="${p.id}">Open the ${esc(p.name)} card</a></div></div>`;
+  $('fb').innerHTML=h;$('next').onclick=newQ;$('next').focus({preventScroll:true});
+  $('fb').querySelector('[data-go]').onclick=()=>{cur=p.id};
+}
+$('cats').innerHTML=CATS.map(c=>`<button class="chip" aria-pressed="true" data-c="${c}">${c}</button>`).join('');
+$('cats').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{
+  const c=b.dataset.c;if(cats.has(c)&&cats.size===1)return;cats.has(c)?cats.delete(c):cats.add(c);
+  b.setAttribute('aria-pressed',cats.has(c));recent=[];newQ();
+});
+$('hard').onchange=()=>{if(Q&&Q.kind==='uml'&&!Q.done){Q.hard=$('hard').checked;drawQ()}};
+let armed=false;
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='Click again to erase all progress';setTimeout(()=>{armed=false;$('reset').textContent='Reset progress'},3000);return}
+  armed=false;S={s:{},streak:0,best:0};save();drawStats();$('reset').textContent='Reset progress'};
+
+// ---------- Study cards ----------
+let cur=P[0].id,cover=false;
+function drawList(){
+  $('plist').innerHTML=CATS.map(c=>`<h3>${c}</h3>`+P.filter(p=>p.cat===c).map(p=>`<button data-id="${p.id}" aria-current="${p.id===cur}">${esc(p.name)}</button>`).join('')).join('');
+  $('plist').querySelectorAll('button').forEach(b=>b.onclick=()=>{cur=b.dataset.id;drawCards();if(innerWidth<=900)$('pcard').scrollIntoView({behavior:'smooth',block:'start'})});
+}
+function drawCards(){
+  drawList();const p=byId[cur],i=P.indexOf(p),hid=cover?' hid':'';
+  const rv='<button class="btn reveal">Reveal</button>';
+  const e=S.s[p.id];
+  $('pcard').innerHTML=`<div class="ctitle"><div><h2>${esc(p.name)}</h2><div style="margin-top:6px">${tag(p)} <span class="mute">${e?`You: ${e[0]} right, ${e[1]} missed`:'Not quizzed yet'}</span></div></div>
+  <div class="row"><label class="tog"><input type="checkbox" id="cov"${cover?' checked':''}> Cover answers</label><button class="btn ghost" id="prev" aria-label="Previous pattern">←</button><button class="btn ghost" id="nxt" aria-label="Next pattern">→</button></div></div>
+  <div class="cover${hid}">${rv}<p class="intent">${esc(p.intent)}</p></div>
+  <div class="cover${hid}">${rv}<div class="uml">${umlSVG(p,'full')}</div>${LEGEND}</div>
+  <div class="two"><div class="cover${hid}">${rv}<h3>Use it when</h3><ul>${p.use.map(u=>`<li>${esc(rT(u))}</li>`).join('')}</ul><h3 style="margin-top:14px">Typical situations</h3><ul>${p.sc.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>
+  <div class="cover${hid}">${rv}<h3>Participants</h3><table>${p.parts.map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(x[1])}</td></tr>`).join('')}</table>${confused(p.id).length?`<h3 style="margin-top:14px">Often confused with</h3><p>${confused(p.id).map(id=>`<a href="#confused" style="color:inherit">${esc(byId[id].name)}</a>`).join(', ')}</p>`:''}</div></div>`;
+  $('pcard').querySelectorAll('.reveal').forEach(b=>b.onclick=()=>b.parentElement.classList.remove('hid'));
+  $('cov').onchange=e=>{cover=e.target.checked;drawCards()};
+  $('prev').onclick=()=>{cur=P[(i+P.length-1)%P.length].id;drawCards()};
+  $('nxt').onclick=()=>{cur=P[(i+1)%P.length].id;drawCards()};
+}
+
+// ---------- Often confused ----------
+function drawPairs(){
+  $('pairs').innerHTML=PAIRS.map(([a,b,t,tw])=>{const A=byId[a],Bp=byId[b];return `<div class="panel pair"><h3>${esc(A.name)} vs ${esc(Bp.name)}${tw?' <span class="mute">(identical diagrams)</span>':''}</h3><p style="max-width:75ch">${esc(t)}</p><div class="two">${[A,Bp].map(p=>`<div><div class="cap">${esc(p.name)} ${tag(p)}</div><p class="mute" style="margin:0 0 6px">${esc(p.intent.split('. ')[0].replace(/\.$/,''))}.</p><div class="uml">${umlSVG(p,'full')}</div></div>`).join('')}</div></div>`}).join('');
+}
+
+// ---------- Routing ----------
+const ROUTES={when:'v-quiz',scenario:'v-quiz',uml:'v-quiz',cards:'v-cards',confused:'v-confused'};
+function route(){
+  let h=location.hash.slice(1);if(!ROUTES[h])h='when';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id===ROUTES[h]));
+  document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+h?'page':'false'));
+  $('hardWrap').style.display=h==='uml'?'':'none';
+  if(h==='when'||h==='scenario'||h==='uml'){if(mode!==h||!Q){mode=h;newQ()}}
+  else if(h==='cards')drawCards();
+  else if(h==='confused'&&!$('pairs').innerHTML)drawPairs();
+}
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea')||e.metaKey||e.ctrlKey||e.altKey)return;
+  const v=document.querySelector('.view.on');if(!v)return;
+  if(v.id==='v-quiz'&&Q){if(!Q.done&&/^[1-4]$/.test(e.key)){answer(+e.key-1);e.preventDefault()}else if(Q.done&&(e.key==='Enter'||e.key==='n')&&!e.target.matches('a')){if(e.target.id!=='next')newQ();else return;e.preventDefault()}}
+  if(v.id==='v-cards'&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){$(e.key==='ArrowLeft'?'prev':'nxt').click()}
+});
+drawStats();route();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(Q&&!Q.done)drawQ();const v=document.querySelector('.view.on');if(v&&v.id==='v-cards')drawCards();if($('pairs').innerHTML)drawPairs()});
+}
+</script>
+</body>
+</html>
